@@ -2,14 +2,14 @@ name: Build ThermalBypass
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install clang lld
+        run: sudo apt-get update && sudo apt-get install -y clang lld
       - name: Compile dylib
         run: |
-          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          xcrun --sdk iphoneos clang -arch arm64 -dynamiclib -isysroot "$SDK" -miphoneos-version-min=14.0 -framework Foundation -framework UIKit -o ThermalBypass.dylib ThermalBypass.m
-          codesign --force --sign - ThermalBypass.dylib
+          clang -target arm64-apple-ios14.0 -fuse-ld=lld -dynamiclib -undefined dynamic_lookup -x c -o ThermalBypass.dylib ThermalBypass.m
       - uses: actions/upload-artifact@v4
         with:
           name: ThermalBypass
